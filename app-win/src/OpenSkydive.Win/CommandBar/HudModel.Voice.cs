@@ -130,7 +130,7 @@ public sealed partial class HudModel
                 await prev;
                 await settled();
                 var verdict = await client.IntentAsync(heard, rewrite: true, vocabulary: vocabulary, timeoutSeconds: 3, ptt: true);
-                dispatcher.TryEnqueue(() => { if (verdict?.Feedback is bool on) SetVoiceFeedback(on); else Submit(verdict?.Text ?? heard, point); });
+                dispatcher.TryEnqueue(() => { if (verdict?.Feedback is bool on) SetVoiceFeedback(on); else Submit(verdict?.Text ?? heard, point, voice: true); });
             });
             return;
         }
@@ -155,7 +155,7 @@ public sealed partial class HudModel
                 var sent = verdict?.Text ?? heard;
                 ListeningStatus = Loc.Format("Voice_Sent", sent);
                 Notify();
-                Submit(sent, point);
+                Submit(sent, point, voice: true);
             });
         });
     }

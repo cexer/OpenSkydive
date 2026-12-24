@@ -42,7 +42,7 @@ public sealed partial class HudModel
             dispatcher.TryEnqueue(() =>
             {
                 if (verdict?.Feedback is bool on) SetVoiceFeedback(on);
-                else Submit(heard, point);
+                else Submit(heard, point, voice: true);
             });
         });
     }

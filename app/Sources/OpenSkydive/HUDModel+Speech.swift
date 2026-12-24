@@ -28,7 +28,7 @@ extension HUDModel {
             await previous?.value
             await settled()
             if let on = await client.intent(heard, commandsOnly: true, timeout: 1)?.feedback { setVoiceFeedback(on); return }
-            submit(heard, point: point)
+            submit(heard, point: point, voice: true)
         }
     }
 
