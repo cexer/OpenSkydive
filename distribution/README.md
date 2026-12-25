@@ -8,6 +8,8 @@ macOS: Apple Silicon, macOS 14+ and existing Node 20+ are required. Run `sh inst
 
 Advanced options: `--install-dir <empty-directory>`, `--profile-root <user-profile-root>`, `--vision-base-url <OpenAI-compatible-v1-URL>`, `--vision-model <name>`, `--vision-key-file <local-secret-file>`. Vision options are optional for UIA and conversation-model screenshot operation; native locate_click requires a configured vision endpoint. Keys are read only from the recipient's local file and are never bundled.
 
+For isolated macOS client tests, keep the real user `HOME`: the native helper uses that user's socket directory. Select separate client configuration with `CODEX_HOME`, `CLAUDE_CONFIG_DIR` and `XDG_CONFIG_HOME` as appropriate. Replacing `HOME` can make the JavaScript service and native helper resolve different sockets. These variables belong to the test process, not global configuration.
+
 Unregister using `install.cmd --uninstall` or `sh install.sh --uninstall`, with the same `--profile-root` if one was used. The uninstaller removes the Mars registrations and skill, retaining payload and timestamped configuration backups. It does not uninstall other MCPs or client applications. Do not change an unrelated server named mars; remove or rename it before installation.
 
 Verification must use the installed path, not a source checkout: confirm all three clients connect, invoke the installed skill, operate a synthetic test window, verify actual GUI effects, then test unregistration. Do not distribute to further devices until the designated pilot reports success for this exact version and SHA256.
