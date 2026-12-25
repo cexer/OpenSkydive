@@ -7,9 +7,21 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 const pkg=path.dirname(fileURLToPath(import.meta.url));
 const args=process.argv.slice(2), value=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1];};
+if(args.includes('--help')||args.includes('-h')){
+ console.log('Usage: install.cmd [--uninstall] [--install-dir PATH] [--profile-root PATH] [--clients codex,claude,opencode]\nOptional vision: --vision-base-url URL --vision-model NAME --vision-key-file PATH\n--help/-h and --version never install or modify client configuration.');
+ process.exit(0);
+}
+const valueOptions=new Set(['--install-dir','--profile-root','--clients','--vision-base-url','--vision-model','--vision-key-file']);
+for(let i=0;i<args.length;i++){
+ if(['--uninstall','--version'].includes(args[i]))continue;
+ if(!valueOptions.has(args[i])){console.error('Unknown argument: '+args[i]+'; use --help.');process.exit(1);}
+ if(!args[i+1]||args[i+1].startsWith('--')){console.error('Missing value for '+args[i]);process.exit(1);}i++;
+}
+if(args.includes('--version')){const f=path.join(pkg,'manifest.json');console.log(fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')).version:'development installer');process.exit(0);}
 const home=path.resolve(value('profile-root',os.homedir()));
 const dest=path.resolve(value('install-dir',process.platform==='win32'?'C:/Programs/CexerComputerUse':path.join(home,'Applications/CexerComputerUse')));
 const clients=value('clients','codex,claude,opencode').split(',');
+if(!clients.length||clients.some(x=>!['codex','claude','opencode'].includes(x))){console.error('Invalid --clients value.');process.exit(1);}
 const stamp=new Date().toISOString().replace(/[:.]/g,'-');
 const read=(p,d={})=>fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')):d;
 const save=(p,d)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n');};
