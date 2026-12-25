@@ -22,7 +22,7 @@ function backup(p){if(!fs.existsSync(p))return;const out=path.join(home,'.comput
 function tomlRemove(s){return s.replace(/^\[mcp_servers\.mars\][\s\S]*?(?=^\[|(?![\s\S]))/gm,'').trimEnd()+'\n';}
 function unregister(){
  const expected=path.join(dest,'launch.cjs');
- for(const f of [claude,oc]){if(!fs.existsSync(f))continue;const d=read(f);const s=f===claude?d.mcpServers?.mars:(d.mcp?.servers?.mars??d.mcp?.mars);if(s&&!JSON.stringify(s).includes(expected)&&!JSON.stringify(s).includes(expected.replaceAll('\\','/')))throw Error('Refusing to unregister an unrelated mars server.');}
+ for(const f of [claude,oc]){if(!fs.existsSync(f))continue;const d=read(f);const s=f===claude?d.mcpServers?.mars:(d.mcp?.servers?.mars??d.mcp?.mars);const values=s?[...(Array.isArray(s.command)?s.command:[s.command]),...(s.args??[])]:[];if(s&&!values.some(v=>String(v).replaceAll('\\','/')===expected.replaceAll('\\','/')))throw Error('Refusing to unregister an unrelated mars server.');}
  if(clients.includes('codex')&&fs.existsSync(codex)){backup(codex);fs.writeFileSync(codex,tomlRemove(fs.readFileSync(codex,'utf8')));}
  for(const [client,f,key] of [['claude',claude,'mcpServers'],['opencode',oc,'mcp']]){
   if(!clients.includes(client)||!fs.existsSync(f))continue;const d=read(f);backup(f);const m=client==='opencode'&&d.mcp?.servers?d.mcp.servers:d[key];if(m)delete m.mars;save(f,d);
@@ -54,7 +54,7 @@ function install(){
   fs.writeFileSync(codex,old.trimEnd()+'\n\n[mcp_servers.mars]\ncommand = '+JSON.stringify(command)+'\nargs = ['+JSON.stringify(launcher)+']\nstartup_timeout_sec = 30\ntool_timeout_sec = 60\n');
  }
  if(clients.includes('claude')){const d=read(claude);backup(claude);(d.mcpServers??={}).mars=server;save(claude,d);}
- if(clients.includes('opencode')){const d=read(oc);backup(oc);const m=d.mcp?.servers??(d.mcp??={});m.mars={type:'local',command:[command,launcher],enabled:true,timeout:60000};save(oc,d);}
+ if(clients.includes('opencode')){const d=read(oc);backup(oc);const v2=!!d.mcp?.servers;const m=d.mcp?.servers??(d.mcp??={});m.mars={type:'local',command:[command,launcher],...(v2?{disabled:false}:{enabled:true,timeout:60000})};save(oc,d);}
  for(const name of ['codex','claude','opencode'])if(clients.includes(name)){
   const f=skillPath(name);if(fs.existsSync(f))throw Error('Skill destination already exists: '+f);
   fs.mkdirSync(path.dirname(f),{recursive:true});fs.cpSync(path.join(dest,'service/skills/mars-computer-use'),f,{recursive:true});
