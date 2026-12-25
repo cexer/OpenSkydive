@@ -1,10 +1,10 @@
 # Cexer Computer Use installer
 
-Extract the whole ZIP before running it. The package contains the cexer fork service, locked dependencies, skill, Windows Node runtime and verified Windows native helper. It contains no credentials, model weights, checkout paths, client authentication or session data.
+Extract the whole ZIP before running it. The slim package contains the cexer fork service, locked dependencies, skill, Windows native helper and the complete Mac helper bundle. Node.js 20+ must already be installed; it is not bundled. Demo images/videos, credentials, model weights, checkout paths and client authentication are not included.
 
 Windows: run `install.cmd` (all three clients), or pass options such as `--clients codex,claude,opencode`. Existing clients must be installed and authenticated separately. Restart or reconnect their MCP tools afterward.
 
-macOS: Node 20+, Xcode command line tools and normal Accessibility/Screen Recording consent are required. Run `sh install.sh`. The package builds the included native helper locally with ad-hoc signing. Windows validation does not establish macOS success; validate it on the target Mac before rollout. Linux native desktop control is not supported by this version.
+macOS: Apple Silicon, macOS 14+ and existing Node 20+ are required. Run `sh install.sh`. The package extracts the unmodified, signed upstream helper bundle and verifies its signature; no Xcode, Swift compilation, quarantine removal or re-signing is used. Normal Accessibility/Screen Recording consent is still required. Intel Macs are not supported by this artifact. Windows validation does not establish Mac success; validate it on the target Mac before rollout. Linux native desktop control is not supported.
 
 Advanced options: `--install-dir <empty-directory>`, `--profile-root <user-profile-root>`, `--vision-base-url <OpenAI-compatible-v1-URL>`, `--vision-model <name>`, `--vision-key-file <local-secret-file>`. Vision options are optional for UIA and conversation-model screenshot operation; native locate_click requires a configured vision endpoint. Keys are read only from the recipient's local file and are never bundled.
 

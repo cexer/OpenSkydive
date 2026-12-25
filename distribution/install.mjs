@@ -34,6 +34,12 @@ function unregister(){
 }
 function install(){
  verify();if(!['win32','darwin'].includes(process.platform))throw Error('Native desktop executor supports Windows/macOS only. Linux is not validated.');
+ if(Number(process.versions.node.split('.')[0])<20)throw Error('Node.js 20 or newer is required.');
+ if(process.platform==='darwin'){
+  const arm=spawnSync('/usr/sbin/sysctl',['-n','hw.optional.arm64'],{encoding:'utf8'});
+  const version=spawnSync('/usr/bin/sw_vers',['-productVersion'],{encoding:'utf8'});
+  if(arm.stdout?.trim()!=='1'||Number(version.stdout?.split('.')[0])<14)throw Error('The packaged Mac helper requires Apple Silicon and macOS 14+. Intel is not supported.');
+ }
  if(dest===pkg||pkg.startsWith(dest+path.sep))throw Error('Installation destination overlaps package');
  if(fs.existsSync(dest)&&fs.readdirSync(dest).length)throw Error('Destination not empty; uninstall/move the previous version first.');
  if(clients.includes('codex')&&fs.existsSync(codex)&&/^\[mcp_servers\.mars\]/m.test(fs.readFileSync(codex,'utf8')))throw Error('Codex mars already exists; remove it first.');
@@ -43,10 +49,13 @@ function install(){
  fs.mkdirSync(dest,{recursive:true});fs.cpSync(path.join(pkg,'payload'),dest,{recursive:true});
  const config={model:value('vision-model','unconfigured'),baseUrl:value('vision-base-url','http://127.0.0.1:1/v1'),keyFile:value('vision-key-file',null)};
  if(process.platform==='darwin'){
-  const b=spawnSync('/bin/zsh',[path.join(dest,'service/native/build.sh'),'--adhoc'],{stdio:'inherit'});if(b.status!==0)throw Error('macOS native build failed. Client configuration was not changed.');
+  const b=spawnSync('/usr/bin/ditto',['-x','-k',path.join(pkg,'assets/OpenSkydiveNative-0.1.56-arm64.zip'),path.join(dest,'runtime/mac')],{stdio:'inherit'});
+  if(b.status!==0)throw Error('Mac helper extraction failed. Client configuration was not changed.');
+  const check=spawnSync('/usr/bin/codesign',['--verify','--strict',path.join(dest,'runtime/mac/OpenSkydiveNative.app')],{stdio:'inherit'});
+  if(check.status!==0)throw Error('Mac helper signature verification failed. Client configuration was not changed.');
  }
  save(path.join(dest,'machine.json'),config);
- const command=process.platform==='win32'?path.join(dest,'runtime/node/node.exe'):process.execPath;
+ const command=process.execPath;
  const launcher=path.join(dest,'launch.cjs');
  const server={type:'stdio',command,args:[launcher]};
  if(clients.includes('codex')){
